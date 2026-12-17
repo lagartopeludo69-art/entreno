@@ -1,5 +1,5 @@
 // Service worker: primero red (para recibir cambios), si no hay conexión usa la caché.
-var C = 'entreno-v1';
+var C = 'entreno-v2';
 var A = ['./', 'index.html', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(A); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

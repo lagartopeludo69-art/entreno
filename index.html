@@ -90,7 +90,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertic
 th{color:var(--muted);font-weight:500}
 /* nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(20,23,30,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding-bottom:var(--sb)}
-nav.tabs button{flex:1;background:none;border:0;border-radius:0;min-height:58px;padding:6px 0 4px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+nav.tabs button{flex:1;min-width:0;background:none;border:0;border-radius:0;min-height:58px;padding:6px 0 4px;color:var(--muted);font-size:10.5px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 nav.tabs button svg{width:24px;height:24px;margin-bottom:2px}
 nav.tabs button.on{color:var(--accent)}
 nav.tabs .dot{position:absolute;margin-left:18px;margin-top:-26px;width:8px;height:8px;border-radius:4px;background:var(--green)}
@@ -126,6 +126,34 @@ nav.tabs .dot{position:absolute;margin-left:18px;margin-top:-26px;width:8px;heig
 #modal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}
 #modal[hidden]{display:none}
 #modal .sheet{background:var(--card);width:100%;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + var(--sb));border-top:1px solid var(--line)}
+#full{position:fixed;top:0;left:0;right:0;bottom:0;z-index:15;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(4px + var(--st)) 12px calc(8px + var(--sb))}
+#full[hidden]{display:none}
+.ckbar{display:grid;grid-template-columns:44px 1fr auto;grid-gap:8px;align-items:center;margin-bottom:4px}
+.ckbar select{min-height:40px;padding-top:6px;padding-bottom:6px}
+.ckok{color:var(--green);font-weight:600;font-size:14px;white-space:nowrap}
+.ckrow{display:grid;grid-template-columns:1fr 224px;grid-gap:6px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}
+.cklab b{display:block;font-size:14px;font-weight:600;line-height:1.15}
+.cklab small{display:block;font-size:11px;color:var(--muted);line-height:1.15}
+.ckbtns{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:3px;padding:1px 0}
+.ckbtns button{min-height:44px;height:44px;padding:0;font-weight:700;font-size:16px;border-radius:10px;border-width:2px}
+.cktime{display:grid;grid-template-columns:1fr 1fr 72px;grid-gap:8px;align-items:end;margin-bottom:4px}
+.cktime input{min-height:42px}
+.cktime input.pre{color:var(--muted)}
+.cktime .hrs{text-align:center;padding-bottom:2px}
+.ckmore{margin-top:6px}
+.ckmore>summary{min-height:44px;padding:11px 14px;font-weight:500;color:var(--accent)}
+.scitem{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.scopts{display:grid;grid-template-columns:1fr 1fr;grid-gap:6px;margin-top:8px}
+.scopts button{min-height:44px;font-size:13px;padding:6px}
+.scopts button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);grid-gap:3px}
+.heat button{min-height:34px;height:34px;padding:0;font-size:11px;border-radius:6px;border:0;color:rgba(255,255,255,.9)}
+.mdot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px}
+.pindots{display:flex;justify-content:center;margin:14px 0 4px}
+.pdot{width:14px;height:14px;border-radius:7px;border:2px solid var(--muted);margin:0 8px}
+.pdot.on{background:var(--text);border-color:var(--text)}
+.pinpad{display:grid;grid-template-columns:repeat(3,72px);grid-gap:14px;justify-content:center;margin-top:8px}
+.pinpad button{height:64px;font-size:24px;border-radius:32px}
 #toast{position:fixed;left:50%;top:calc(14px + var(--st));-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:30;background:#2a3142;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90%}
 #toast[hidden]{display:none}
 /* charts */
@@ -152,6 +180,7 @@ svg.chart{width:100%;height:auto;display:block}
 <main id="view"></main>
 <div id="rest" hidden></div>
 <nav class="tabs" id="tabs"></nav>
+<div id="full" hidden></div>
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <input type="file" id="fileIn" accept="application/json,.json,text/plain" style="display:none">
@@ -409,7 +438,69 @@ var CONFIG = {
     ['2 huevos', '~12 g'], ['1 vaso de leche (250 ml)', '~8 g'], ['1 vaso de kéfir', '~8 g'], ['1 yogur griego', '~5 g'],
     ['1 yogur alto en proteína', '15-20 g'], ['4 lonchas de pavo', '~10 g'], ['1 plato de lentejas o garbanzos', '~15 g'],
     ['1 puñado de frutos secos', '~6 g'], ['1 cacito de proteína de suero', '~22 g']
-  ]
+  ],
+
+  /* ---------------- MENTE ----------------
+     variables: k = clave guardada (no la cambies si ya tienes datos), n = etiqueta, b = bloque (manana / dia),
+     lo / hi = textos de los extremos (1 y 5), inv: true = un valor alto es peor (cambia colores y flechas).
+     El orden de esta lista es el orden en pantalla. Se activan o desactivan en Mente > Ajustes. */
+  mente: {
+    bloqueMananaHasta: 14,   // antes de esta hora el check-in abre el bloque Mañana
+    diasRetro: 3,            // días atrás que se pueden rellenar
+    minN: 14,                // días mínimos con datos para calcular una relación
+    variables: [
+      { k: 'calidadSueno', n: 'Calidad sueño', b: 'manana', lo: 'muy mala', hi: 'muy buena' },
+      { k: 'dificultadLevantarse', n: 'Cuesta levantarme', b: 'manana', lo: 'nada', hi: 'mucho', inv: true },
+      { k: 'energiaManana', n: 'Energía mañana', b: 'manana', lo: 'muy baja', hi: 'muy alta' },
+      { k: 'animo', n: 'Ánimo', b: 'dia', lo: 'muy bajo', hi: 'muy bueno' },
+      { k: 'energiaDia', n: 'Energía día', b: 'dia', lo: 'muy baja', hi: 'muy alta' },
+      { k: 'estres', n: 'Estrés', b: 'dia', lo: 'nada', hi: 'mucho', inv: true },
+      { k: 'ansiedad', n: 'Ansiedad, nervios', b: 'dia', lo: 'nada', hi: 'mucha', inv: true },
+      { k: 'agobio', n: 'Agobio', b: 'dia', lo: 'nada', hi: 'mucho', inv: true },
+      { k: 'irritabilidad', n: 'Irritabilidad', b: 'dia', lo: 'nada', hi: 'mucha', inv: true },
+      { k: 'motivacion', n: 'Motivación', b: 'dia', lo: 'nada', hi: 'mucha' },
+      { k: 'concentracion', n: 'Concentración', b: 'dia', lo: 'muy mala', hi: 'muy buena' },
+      { k: 'social', n: 'A gusto con otros', b: 'dia', lo: 'nada', hi: 'mucho' },
+      { k: 'cansancioNoche', n: 'Cansancio noche', b: 'dia', lo: 'nada', hi: 'mucho', inv: true }
+    ],
+    tags: [
+      { k: 'trabajo', n: 'Trabajo intenso' }, { k: 'conflicto', n: 'Conflicto' }, { k: 'buenDia', n: 'Buen día' }, { k: 'ocio', n: 'Ocio' },
+      { k: 'montana', n: 'Naturaleza / montaña' }, { k: 'pantallas', n: 'Pantallas hasta tarde' }, { k: 'alcohol', n: 'Alcohol' },
+      { k: 'cafeina', n: 'Cafeína después de las 17 h' }, { k: 'siesta', n: 'Siesta' }, { k: 'enfermo', n: 'Enfermo / resfriado' },
+      { k: 'muchoQueHacer', n: 'Mucho que hacer' }, { k: 'tiempoParaMi', n: 'Tiempo para mí' }
+    ],
+    frases: ['Registrado.', 'Guardado.', 'Anotado.', 'Hecho por hoy.'],
+    alertas: { animoMax: 2, animoDias: 5, estresMin: 4, estresDias: 7, cribado: 3, pausaDias: 7 },
+    escalas: {
+      nota: 'Cribado orientativo, no es un diagnóstico.',
+      // REVISAR TEXTO: sustituye enunciado, opciones e ítems por la versión española validada oficial del PHQ-4.
+      // Revisa también el orden de los ítems. sub indica la subescala (phq2 = ánimo, gad2 = ansiedad). Puntuación 0-3.
+      phq4: {
+        n: 'PHQ-4',
+        intro: 'Durante las últimas 2 semanas, ¿con qué frecuencia le han molestado los siguientes problemas?', // REVISAR TEXTO
+        opciones: ['Nunca', 'Varios días', 'Más de la mitad de los días', 'Casi todos los días'], // valores 0-3 — REVISAR TEXTO
+        items: [
+          { t: 'Sentirse nervioso/a, ansioso/a o con los nervios de punta', sub: 'gad2' },        // REVISAR TEXTO
+          { t: 'No ser capaz de dejar de preocuparse o de controlar la preocupación', sub: 'gad2' }, // REVISAR TEXTO
+          { t: 'Poco interés o placer en hacer cosas', sub: 'phq2' },                              // REVISAR TEXTO
+          { t: 'Sentirse decaído/a, deprimido/a o sin esperanza', sub: 'phq2' }                     // REVISAR TEXTO
+        ]
+      },
+      // REVISAR TEXTO: sustituye por la versión española oficial del WHO-5. Puntuación 5 (primera opción) a 0 (última).
+      who5: {
+        n: 'WHO-5',
+        intro: 'Durante las últimas dos semanas…', // REVISAR TEXTO
+        opciones: ['Todo el tiempo', 'La mayor parte del tiempo', 'Más de la mitad del tiempo', 'Menos de la mitad del tiempo', 'De vez en cuando', 'Nunca'], // valores 5-0 — REVISAR TEXTO
+        items: [
+          'Me he sentido alegre y de buen humor',                     // REVISAR TEXTO
+          'Me he sentido tranquilo/a y relajado/a',                   // REVISAR TEXTO
+          'Me he sentido activo/a y enérgico/a',                      // REVISAR TEXTO
+          'Me he despertado fresco/a y descansado/a',                 // REVISAR TEXTO
+          'Mi vida diaria ha estado llena de cosas que me interesan'  // REVISAR TEXTO
+        ]
+      }
+    }
+  }
 };
 
 /* =====================================================================
@@ -447,6 +538,8 @@ var ICON = {
   entreno: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>',
   progreso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>',
   nutricion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-2-6-1.5-7 2s1 10 4 11c1.2.4 2-.3 3-.3s1.8.7 3 .3c3-1 5-7.5 4-11s-5-4-7-2z"/><path d="M12 7c0-2 1-4 3-5"/></svg>',
+  mente: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>',
+  mas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></svg>',
   guia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'
 };
 
@@ -456,18 +549,40 @@ var ICON = {
 var KEY = 'entreno.v1';
 function defaultState() {
   return { v: 1, created: dkey(), queueIdx: 0, sessions: [], active: null, cardio: [], daily: {}, weights: [], pains: [], swaps: {},
-    measures: [], lastExport: null, kcal: CONFIG.nutrition.kcalStart, lastAdjust: null, menuOffset: 0, shop: {}, deloads: [], deloadUntil: null };
+    measures: [], lastExport: null, kcal: CONFIG.nutrition.kcalStart, lastAdjust: null, menuOffset: 0, shop: {}, deloads: [], deloadUntil: null, mente: defaultMente() };
+}
+function defaultMente() {
+  return { checkins: {}, escalas: {}, config: { pinHash: null, recordatorioDomingo: true, variablesActivas: CONFIG.mente.variables.map(function (v) { return v.k; }), snoozeUntil: null, alertaHasta: null } };
+}
+// Migración: copias antiguas (v1) sin "mente" y con el sueño guardado en el checklist diario
+function migrate(s) {
+  s = Object.assign(defaultState(), s);
+  var dm = defaultMente();
+  s.mente = Object.assign(dm, s.mente || {});
+  s.mente.checkins = s.mente.checkins || {}; s.mente.escalas = s.mente.escalas || {};
+  s.mente.config = Object.assign(defaultMente().config, s.mente.config || {});
+  Object.keys(s.daily || {}).forEach(function (k) {
+    var d = s.daily[k];
+    if (d && d.sueno != null) {
+      var c = s.mente.checkins[k] || (s.mente.checkins[k] = { etiquetas: [], retrospectivo: false, ts: Date.now() });
+      if (c.horasSueno == null) c.horasSueno = d.sueno;
+    }
+    if (d) { delete d.sueno; delete d.suenoOk; }
+  });
+  delete s.menteExcluida;
+  s.v = 2;
+  return s;
 }
 function load() {
-  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) return Object.assign(defaultState(), s); } catch (e) {}
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) return migrate(s); } catch (e) {}
   return defaultState();
 }
 var S = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('No se pudo guardar'); } }
 function day(k) { k = k || dkey(); if (!S.daily[k]) S.daily[k] = { meals: {} }; if (!S.daily[k].meals) S.daily[k].meals = {}; return S.daily[k]; }
-function hasData() { return S.sessions.length > 0 || S.weights.length > 0 || Object.keys(S.daily).length > 0; }
+function hasData() { return S.sessions.length > 0 || S.weights.length > 0 || Object.keys(S.daily).length > 0 || (S.mente && Object.keys(S.mente.checkins).length > 0); }
 
-var UI = { tab: 'hoy', nut: 'hoy', menuDay: weekday(new Date()), progEx: null, muscleWeek: 0 };
+var UI = { tab: 'hoy', nut: 'hoy', menuDay: weekday(new Date()), progEx: null, muscleWeek: 0, mVars: ['animo', 'estres', 'energiaDia'], mRange: 30, mOut: 'animo', unlocked: false, pending: null, expMente: true };
 
 /* =====================================================================
    Ejercicios, historial y doble progresión
@@ -592,7 +707,7 @@ function gainRate() {
 /* =====================================================================
    Navegación y render
    ===================================================================== */
-var TABS = [['hoy', 'Hoy'], ['entreno', 'Entreno'], ['progreso', 'Progreso'], ['nutricion', 'Nutrición'], ['guia', 'Guía']];
+var TABS = [['hoy', 'Hoy'], ['entreno', 'Entreno'], ['progreso', 'Progreso'], ['nutricion', 'Nutrición'], ['mente', 'Mente'], ['mas', 'Más']];
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(function (t) {
     return '<button data-act="tab" data-tab="' + t[0] + '" class="' + (UI.tab === t[0] ? 'on' : '') + '">' + ICON[t[0]] +
@@ -602,7 +717,7 @@ function renderTabs() {
 function setTab(t) { UI.tab = t; render(); window.scrollTo(0, 0); }
 function render() {
   renderTabs();
-  var v = $('#view'), fn = { hoy: vHoy, entreno: vEntreno, progreso: vProgreso, nutricion: vNutricion, guia: vGuia }[UI.tab];
+  var v = $('#view'), fn = { hoy: vHoy, entreno: vEntreno, progreso: vProgreso, nutricion: vNutricion, mente: vMente, mas: vGuia }[UI.tab];
   $('#hdrR').innerHTML = '';
   v.innerHTML = fn();
   v.className = timer.end ? 'withrest' : '';
@@ -620,6 +735,7 @@ function vHoy() {
   // Avisos
   var since = daysBetween(parseKey(S.lastExport || S.created), now);
   if (hasData() && since >= CONFIG.exportEveryDays) h += '<div class="banner w"><b>Haz una copia de seguridad.</b> iOS puede borrar los datos de la app. ' + (S.lastExport ? 'Última copia hace ' + since + ' días.' : 'Aún no has exportado nunca.') + '<div style="margin-top:8px"><button class="btn-s" data-act="export">Exportar copia</button></div></div>';
+  h += alertCard();
   painAlerts().forEach(function (z) { h += '<div class="banner r"><b>Dolor repetido en ' + esc(z.toLowerCase()) + '</b> en 3 sesiones o más. Consulta con un fisio antes de seguir cargando esa zona.</div>'; });
   var wsd = weeksSinceDeload(), st = stalledKeys();
   if (isDeload()) h += '<div class="banner b"><b>Semana de descarga</b> hasta el ' + fdate(S.deloadUntil) + ': mitad de series y RIR 3-4.</div>';
@@ -633,10 +749,13 @@ function vHoy() {
     var main = short ? CONFIG.wildcard : nextT;
     h += '<div class="card hl"><div class="muted small">' + (short ? 'Semana corta: te propongo el comodín' : 'Siguiente sesión') + (isDeload() ? ' · descarga' : '') + '</div>' +
       '<h2 style="margin-top:2px">' + esc(CONFIG.sessions[main].n) + '</h2><p class="small muted">' + CONFIG.sessions[main].items.map(function (it) { return esc(shortName(exInfo(keyFor(it.ex)).n)); }).join(' · ') + '</p>' +
+      (lowDay() ? '<div class="banner b" style="margin:0 0 8px">Has dormido menos de 6 h y tienes poca energía. Si entrenas, puedes ir a RIR 3 o hacer una sesión ligera (mitad de series). Solo es una sugerencia.</div>' : '') +
       '<button class="btn-p btn-w" data-act="start" data-type="' + main + '">Empezar</button>' +
+      (lowDay() ? '<button class="btn-w" style="margin-top:8px" data-act="start" data-type="' + main + '" data-light="1">Sesión ligera (mitad de series, RIR 3)</button>' : '') +
       (short ? '<button class="btn-w btn-ghost" style="margin-top:8px" data-act="start" data-type="' + nextT + '">Seguir la cola: ' + esc(CONFIG.sessions[nextT].n) + '</button>' : '') +
       '<p class="small muted" style="margin-bottom:0">Esta semana: ' + wk + (wk === 1 ? ' sesión' : ' sesiones') + '.</p></div>';
   }
+  h += hoyMenteCard();
 
   // Checklist
   var meals = d.meals, prot = CONFIG.nutrition.meals.filter(function (m) { return m.prot; });
@@ -647,7 +766,7 @@ function vHoy() {
     '<div class="check" style="display:block"><div class="small muted" style="margin-bottom:6px">Tomas de proteína (1 palma, 25-30 g)</div><div class="chips">' +
       prot.map(function (m) { return '<button class="chip' + (meals[m.k] ? ' on' : '') + '" data-act="meal" data-k="' + m.k + '">' + esc(m.n.split(' /')[0]) + '</button>'; }).join('') + '</div></div>' +
     checkRow(d.pasosOk, 'dcheck', 'pasosOk', 'Pasos 6.000-8.000', '<input class="extra" inputmode="numeric" placeholder="pasos" data-daily="pasos" value="' + (d.pasos != null ? d.pasos : '') + '">') +
-    checkRow(d.suenoOk, 'dcheck', 'suenoOk', 'Sueño ≥ 7,5 h', '<input class="extra" inputmode="decimal" placeholder="horas" data-daily="sueno" value="' + (d.sueno != null ? fmt(d.sueno, 1) : '') + '">') +
+    sleepRow() +
     '</div>';
 
   // Peso
@@ -670,7 +789,7 @@ var DISC = '<div class="disc">Si notas palpitaciones que no se van, mareo o dolo
 function vEntreno() {
   if (!S.active) return vEntrenoIdle();
   var A = S.active, def = CONFIG.sessions[A.type];
-  head(def.n + (A.deload ? ' · descarga' : ''), 'Empezada a las ' + new Date(A.start).toTimeString().slice(0, 5) + ' · ' + Math.floor((Date.now() - A.start) / 60000) + ' min');
+  head(def.n + (A.light ? ' · ligera' : A.deload ? ' · descarga' : ''), 'Empezada a las ' + new Date(A.start).toTimeString().slice(0, 5) + ' · ' + Math.floor((Date.now() - A.start) / 60000) + ' min');
   var h = '<details' + (A.items.some(function (it) { return it.sets.some(function (s) { return s.done; }); }) ? '' : ' open') + '><summary>Calentamiento (5-7 min)</summary><div class="in">' +
     CONFIG.warmup.map(function (w, i) { return checkRow(A.warm[i], 'warm', i, esc(w)); }).join('') + '</div></details>';
   A.items.forEach(function (it, i) { h += exCard(i); });
@@ -733,10 +852,10 @@ function buildItem(d, key, deload) {
   }
   return { ex: d.ex, key: key, sets: sets, skipped: false, sg: sg, pain: null };
 }
-function startSession(type) {
+function startSession(type, light) {
   if (S.active) { setTab('entreno'); return; }
-  var deload = isDeload();
-  S.active = { id: 's' + Date.now(), type: type, start: Date.now(), deload: deload, warm: {},
+  var deload = isDeload() || !!light;
+  S.active = { id: 's' + Date.now(), type: type, start: Date.now(), deload: deload, light: !!light, warm: {},
     items: CONFIG.sessions[type].items.map(function (d) { return buildItem(d, keyFor(d.ex), deload); }) };
   save(); wakeOn(); unlockAudio(); setTab('entreno');
 }
@@ -761,7 +880,7 @@ function finishSession() {
   var A = S.active; if (!A) return;
   var any = A.items.some(function (it) { return it.sets.some(function (s) { return s.done; }); });
   if (!any && !confirm('No has marcado ninguna serie. ¿Terminar igualmente?')) return;
-  var rec = { id: A.id, type: A.type, date: dkey(new Date(A.start)), start: A.start, end: Date.now(), deload: A.deload,
+  var rec = { id: A.id, type: A.type, date: dkey(new Date(A.start)), start: A.start, end: Date.now(), deload: A.deload, light: !!A.light,
     items: A.items.map(function (it) {
       return { ex: it.ex, key: it.key, skipped: it.skipped, pain: it.pain, sets: it.sets.filter(function (s) { return s.done; }).map(function (s) { return { w: s.w, r: s.r, rir: s.rir }; }) };
     }) };
@@ -855,22 +974,28 @@ function lineChart(series, opt) {
   if (opt.band) { y0 = Math.min(y0, opt.band[0]); y1 = Math.max(y1, opt.band[1]); }
   if (x0 === x1) { x0 -= DAY; x1 += DAY; }
   var padY = (y1 - y0) * 0.1 || Math.max(1, y1 * 0.05); y0 -= padY; y1 += padY;
+  var lab0 = Math.min.apply(null, xs), lab1 = Math.max.apply(null, xs);
+  if (opt.yMin != null) { y0 = opt.yMin; y1 = opt.yMax; }
+  if (opt.xMin != null) { x0 = lab0 = opt.xMin; x1 = lab1 = opt.xMax; if (x0 === x1) x1 += DAY; }
   function X(x) { return pl + (x - x0) / (x1 - x0) * (W - pl - pr); }
   function Y(y) { return pt + (1 - (y - y0) / (y1 - y0)) * (H - pt - pb); }
   var g = '';
-  for (var k = 0; k <= 3; k++) {
-    var yv = y0 + (y1 - y0) * k / 3, yy = Y(yv);
-    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="#2d3240" stroke-width="1"/><text x="' + (pl - 4) + '" y="' + (yy + 4) + '" fill="#9aa3b2" font-size="10" text-anchor="end">' + fmt(yv, (y1 - y0) < 8 ? 1 : 0) + '</text>';
+  (opt.bands || []).forEach(function (b) { g += '<rect x="' + pl + '" width="' + (W - pl - pr) + '" y="' + Y(b.to) + '" height="' + (Y(b.from) - Y(b.to)) + '" fill="' + b.color + '"/>'; });
+  var ticks = opt.ticks || [0, 1, 2, 3].map(function (k) { return y0 + (y1 - y0) * k / 3; });
+  for (var k = 0; k < ticks.length; k++) {
+    var yv = ticks[k], yy = Y(yv);
+    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="#2d3240" stroke-width="1"/><text x="' + (pl - 4) + '" y="' + (yy + 4) + '" fill="#9aa3b2" font-size="10" text-anchor="end">' + fmt(yv, opt.ticks ? 0 : (y1 - y0) < 8 ? 1 : 0) + '</text>';
   }
+  (opt.hlines || []).forEach(function (l) { g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(l.y) + '" y2="' + Y(l.y) + '" stroke="' + l.color + '" stroke-width="1.2" stroke-dasharray="5 4"/><text x="' + (W - pr - 2) + '" y="' + (Y(l.y) - 3) + '" fill="' + l.color + '" font-size="9" text-anchor="end">' + esc(l.label) + '</text>'; });
   function dl(t) { var d = new Date(t); return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
-  g += '<text x="' + pl + '" y="' + (H - 6) + '" fill="#9aa3b2" font-size="10">' + dl(x0 + (x0 === Math.min.apply(null, xs) ? 0 : DAY)) + '</text><text x="' + (W - pr) + '" y="' + (H - 6) + '" fill="#9aa3b2" font-size="10" text-anchor="end">' + dl(Math.max.apply(null, xs)) + '</text>';
+  g += '<text x="' + pl + '" y="' + (H - 6) + '" fill="#9aa3b2" font-size="10">' + dl(lab0) + '</text><text x="' + (W - pr) + '" y="' + (H - 6) + '" fill="#9aa3b2" font-size="10" text-anchor="end">' + dl(lab1) + '</text>';
   var lg = '';
   series.forEach(function (s) {
     if (!s.pts.length) return;
     var p = s.pts.slice().sort(function (a, b) { return a[0] - b[0]; });
     if (!s.dotsOnly) g += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"' + (s.dash ? ' stroke-dasharray="4 3"' : '') + ' points="' + p.map(function (q) { return X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join(' ') + '"/>';
-    if (s.dots || s.dotsOnly) p.forEach(function (q) { g += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="' + (s.dotsOnly ? 2.5 : 3) + '" fill="' + s.color + '"/>'; });
-    lg += '<i style="background:' + s.color + '"></i>' + esc(s.label);
+    if (s.dots || s.dotsOnly) p.forEach(function (q) { g += '<circle cx="' + X(q[0]).toFixed(1) + '" cy="' + Y(q[1]).toFixed(1) + '" r="' + (s.dotsOnly ? 2.5 : 3) + '" fill="' + s.color + '"' + (s.op ? ' fill-opacity="' + s.op + '"' : '') + '/>'; });
+    if (s.label) lg += '<i style="background:' + s.color + '"></i>' + esc(s.label);
   });
   return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '">' + g + '</svg><div class="legend">' + lg + '</div>';
 }
@@ -1062,7 +1187,7 @@ function nutInfo() {
 /* ---------------- GUÍA ---------------- */
 function sec(t, body, open) { return '<details' + (open ? ' open' : '') + '><summary>' + t + '</summary><div class="in">' + body + '</div></details>'; }
 function vGuia() {
-  head('Guía', 'Cómo funciona el plan');
+  head('Más', 'Guía, copia de seguridad y ajustes');
   var h = '';
   h += sec('Los principios en 1 minuto', '<ul class="tight">' +
     '<li><b>Volumen:</b> 10-16 series efectivas por músculo y semana.</li>' +
@@ -1087,7 +1212,7 @@ function vGuia() {
     '<p><b>Rodilla:</b> el crujido sin dolor suele ser normal. Hinchazón, bloqueo, sensación de que "se va" o dolor creciente → fisio.</p>' +
     '<p><b>Regla del dolor 0-10:</b> 0-3 aceptable si al día siguiente no está peor. Más de 3 → cambia a la alternativa. Si se repite 3 sesiones en la misma zona → fisio.</p>');
   h += '<div class="card"><h2>Copia de seguridad</h2><p class="small muted">Los datos viven solo en este iPhone. iOS puede borrarlos si no abres la app en semanas. Exporta cada 2 semanas y guarda el archivo en iCloud Drive o Archivos.' +
-    (S.lastExport ? ' Última copia: ' + fdate(S.lastExport) + '.' : '') + '</p><div class="grid2"><button class="btn-p" data-act="export">Exportar copia (JSON)</button><button data-act="import">Importar copia</button></div></div>';
+    (S.lastExport ? ' Última copia: ' + fdate(S.lastExport) + '.' : '') + '</p><div class="grid2"><button class="btn-p" data-act="export">Exportar copia…</button><button data-act="import">Importar copia</button></div></div>';
   h += '<div class="card"><h2>Ajustes</h2><div class="kv"><span>Kcal objetivo</span><span><input id="kcalIn" inputmode="numeric" style="width:100px;display:inline-block" value="' + S.kcal + '"> <button class="btn-s" data-act="saveKcal">OK</button></span></div>' +
     '<div class="kv"><span>Siguiente en la cola</span><select data-chg="queueIdx" style="width:auto">' + CONFIG.queue.map(function (t, i) { return '<option value="' + i + '"' + (i === S.queueIdx ? ' selected' : '') + '>' + esc(CONFIG.sessions[t].n) + '</option>'; }).join('') + '</select></div>' +
     '<div class="kv"><span>Ejercicios cambiados</span><button class="btn-s" data-act="resetSwaps">Volver a originales</button></div>' +
@@ -1170,11 +1295,21 @@ function cardioModal() {
 /* =====================================================================
    Copia de seguridad
    ===================================================================== */
-function doExport() {
-  var data = JSON.stringify(S), name = 'entreno-copia-' + dkey() + '.json';
-  function done() { S.lastExport = dkey(); save(); render(); toast('Copia exportada'); }
+function exportModal() {
+  openModal('<h2>Copia de seguridad</h2><p class="small muted">Guarda el archivo en iCloud Drive o Archivos.</p>' +
+    checkRow(UI.expMente, 'expMente', 'x', 'Incluir datos de salud mental') +
+    '<button class="btn-p btn-w" style="margin-top:10px" data-act="doExport">Exportar copia (JSON)</button>' +
+    '<button class="btn-w" style="margin-top:8px" data-act="csv">Exportar solo Mente a CSV</button>' +
+    '<button class="btn-w btn-ghost" style="margin-top:8px" data-act="closeModal">Cancelar</button>');
+}
+function buildExport(includeMente) {
+  var o = JSON.parse(JSON.stringify(S));
+  if (!includeMente) { delete o.mente; o.menteExcluida = true; }
+  return JSON.stringify(o);
+}
+function saveFile(name, mime, data, done) {
   try {
-    var file = typeof File === 'function' ? new File([data], name, { type: 'application/json' }) : null;
+    var file = typeof File === 'function' ? new File([data], name, { type: mime }) : null;
     if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
       navigator.share({ files: [file], title: name }).then(done).catch(function (e) { if (e && e.name !== 'AbortError') fallback(); });
       return;
@@ -1183,30 +1318,545 @@ function doExport() {
   fallback();
   function fallback() {
     try {
-      var url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      var url = URL.createObjectURL(new Blob([data], { type: mime }));
       var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
       done();
     } catch (e2) {
       openModal('<h2>Copia manual</h2><p class="small">Copia este texto y guárdalo en Notas:</p><textarea rows="8" readonly>' + esc(data) + '</textarea><button class="btn-w" data-act="closeModal">Cerrar</button>');
-      S.lastExport = dkey(); save();
+      done();
     }
   }
+}
+function doExport(includeMente) {
+  saveFile('entreno-copia-' + dkey() + (includeMente ? '' : '-sin-mente') + '.json', 'application/json', buildExport(includeMente), function () {
+    S.lastExport = dkey(); save(); closeModal(); render(); toast('Copia exportada');
+  });
+}
+function exportCsv() {
+  saveFile('mente-' + dkey() + '.csv', 'text/csv', menteCsv(), function () { toast('CSV exportado'); });
+}
+// Devuelve un mensaje de error o null. Si la copia no trae Mente, se conservan los datos de Mente actuales.
+function applyImport(text, ask) {
+  var d;
+  try { d = JSON.parse(text); } catch (e) { return 'Archivo no válido'; }
+  if (!d || !d.v || !d.sessions) return 'Archivo no válido';
+  var hasM = !!d.mente;
+  if (ask && !ask('¿Reemplazar los datos actuales por la copia (' + d.sessions.length + ' sesiones)?' + (hasM ? '' : '\nLa copia no incluye datos de Mente: se conservan los actuales.'))) return 'cancel';
+  var keep = S.mente;
+  S = migrate(d);
+  if (!hasM) {
+    // la copia no trae Mente: se conserva la actual y solo se añaden las horas de sueño antiguas que falten
+    Object.keys(S.mente.checkins).forEach(function (k) {
+      var c = keep.checkins[k] || (keep.checkins[k] = { etiquetas: [], retrospectivo: false, ts: Date.now() });
+      if (c.horasSueno == null) c.horasSueno = S.mente.checkins[k].horasSueno;
+    });
+    S.mente = keep;
+  }
+  UI.unlocked = false;
+  save(); return null;
 }
 $('#fileIn').addEventListener('change', function (e) {
   var f = e.target.files && e.target.files[0]; if (!f) return;
   var rd = new FileReader();
   rd.onload = function () {
-    try {
-      var d = JSON.parse(rd.result);
-      if (!d || !d.v || !d.sessions) throw new Error('formato');
-      if (!confirm('¿Reemplazar los datos actuales por la copia (' + d.sessions.length + ' sesiones)?')) return;
-      S = Object.assign(defaultState(), d); save(); render(); toast('Copia importada');
-    } catch (err) { toast('Archivo no válido'); }
+    var err = applyImport(rd.result, function (m) { return confirm(m); });
+    if (!err) { render(); toast('Copia importada'); } else if (err !== 'cancel') toast(err);
     e.target.value = '';
   };
   rd.readAsText(f);
 });
+
+/* ---------- Hoy: tarjeta de Mente y sueño ---------- */
+function hoyMenteCard() {
+  var k = dkey(), c = M().checkins[k], r = racha(), blk = new Date().getHours() < CM.bloqueMananaHasta ? 'manana' : 'dia';
+  var h = '<div class="card"><div class="row"><h2>¿Cómo estás hoy?</h2>' + (r > 1 ? '<span class="small muted">racha ' + r + '</span>' : '') + '</div>';
+  if (hasCk(k)) h += '<p class="small">' + (isLocked() ? 'Check-in registrado ✓' : summaryLine(c)) + '</p>';
+  var label = blockDone(c, blk) ? 'Editar check-in' : blk === 'manana' ? 'Check-in de la mañana' : 'Check-in del día';
+  h += '<div class="grid2"><button class="btn-p" data-act="openCk" data-k="' + blk + '">' + label + '</button><button data-act="tab" data-tab="mente">Ver Mente</button></div>';
+  if (escalasDue()) h += '<p class="small" style="margin-bottom:0">Toca hacer las escalas semanales. <a href="#" data-act="openEsc">Hacerlas</a></p>';
+  return h + '</div>';
+}
+function sleepRow() {
+  var c = M().checkins[dkey()], hs = c && c.horasSueno != null ? c.horasSueno : null;
+  return '<div class="check' + (hs != null && hs >= 7.5 ? ' on' : '') + '"><span class="box">' + ICON.check + '</span><div class="txt" data-act="openCk" data-k="manana">Sueño ≥ 7,5 h <span class="small muted">· ' + (hs != null ? fmt(hs, 1) + ' h' : 'se anota en el check-in') + '</span></div>' +
+    '<button class="btn-s" data-act="openCk" data-k="manana">' + (hs != null ? 'Editar' : 'Anotar') + '</button></div>';
+}
+
+/* =====================================================================
+   MENTE — check-in, escalas, gráficas, relaciones, PIN
+   ===================================================================== */
+var CM = CONFIG.mente;
+var MCOL = ['#e5484d', '#f08c3a', '#e9c46a', '#8fcf6b', '#2fb36f'];
+var SER_COL = ['#5b93ff', '#f5b342', '#c084fc'];
+function M() { return S.mente; }
+function vdef(k) { return CM.variables.filter(function (v) { return v.k === k; })[0]; }
+function mvars(block) {
+  var act = M().config.variablesActivas;
+  return CM.variables.filter(function (v) { return act.indexOf(v.k) >= 0 && (!block || v.b === block); });
+}
+function mcolor(v, val) { if (val == null) return 'transparent'; return MCOL[v && v.inv ? 5 - val : val - 1]; }
+function hoursBetween(a, b) {
+  if (!a || !b) return null;
+  var p = a.split(':'), q = b.split(':'), m = (+q[0] * 60 + +q[1]) - (+p[0] * 60 + +p[1]);
+  if (m <= 0) m += 1440;
+  return Math.round(m / 6) / 10;
+}
+function hasCk(k) {
+  var c = M().checkins[k]; if (!c) return false;
+  if (c.horasSueno != null) return true;
+  return CM.variables.some(function (v) { return c[v.k] != null; });
+}
+function blockDone(c, b) {
+  if (!c) return false;
+  var vs = mvars(b); if (!vs.length && b !== 'manana') return false;
+  if (b === 'manana' && c.horasSueno == null) return false;
+  return vs.every(function (v) { return c[v.k] != null; });
+}
+function racha() {
+  var n = 0, d = new Date();
+  if (!hasCk(dkey(d))) d = addDays(d, -1);
+  while (hasCk(dkey(d))) { n++; d = addDays(d, -1); }
+  return n;
+}
+function prevTimes(k) {
+  for (var i = 1; i <= 7; i++) { var c = M().checkins[dkey(addDays(parseKey(k), -i))]; if (c && c.acostarse && c.levantarse) return c; }
+  return null;
+}
+function lowDay() {
+  var c = M().checkins[dkey()]; if (!c || c.horasSueno == null || c.horasSueno >= 6) return false;
+  return (c.energiaManana != null && c.energiaManana <= 2) || (c.energiaDia != null && c.energiaDia <= 2);
+}
+function summaryLine(c) {
+  var parts = [];
+  if (c.horasSueno != null) parts.push('Sueño ' + fmt(c.horasSueno, 1) + ' h');
+  ['animo', 'energiaDia', 'estres', 'energiaManana'].forEach(function (k) { var v = vdef(k); if (v && c[k] != null && parts.length < 4) parts.push(v.n + ' ' + c[k]); });
+  return parts.length ? esc(parts.join(' · ')) : '';
+}
+
+/* ---------- PIN (barrera visual, hash SHA-256) ---------- */
+function fnv(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(16); }
+function hashPin(pin, kind) {
+  var s = 'entreno-mente:' + pin;
+  if (kind !== 'fnv') {
+    try {
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+          return 'sha256:' + Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+        });
+      }
+    } catch (e) {}
+  }
+  return Promise.resolve('fnv:' + fnv(s));
+}
+function isLocked() { return !!M().config.pinHash && !UI.unlocked; }
+var PIN = { mode: 'unlock', val: '', first: '', err: '' };
+function pinPad(title) {
+  var dots = ''; for (var i = 0; i < 4; i++) dots += '<span class="pdot' + (i < PIN.val.length ? ' on' : '') + '"></span>';
+  var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
+  return '<div style="text-align:center;padding:10px 0"><h2>' + title + '</h2><div class="pindots">' + dots + '</div>' +
+    (PIN.err ? '<p class="small" style="color:var(--red)">' + PIN.err + '</p>' : '<p class="small muted">&nbsp;</p>') +
+    '<div class="pinpad">' + keys.map(function (k) { return k ? '<button data-act="pinKey" data-k="' + k + '">' + k + '</button>' : '<span></span>'; }).join('') + '</div></div>';
+}
+function pinKey(k) {
+  if (k === '⌫') { PIN.val = PIN.val.slice(0, -1); return pinRender(); }
+  if (PIN.val.length >= 4) return;
+  PIN.val += k; PIN.err = '';
+  if (PIN.val.length < 4) return pinRender();
+  var v = PIN.val;
+  if (PIN.mode === 'unlock') {
+    var stored = M().config.pinHash;
+    hashPin(v, stored.indexOf('fnv:') === 0 ? 'fnv' : 'sha').then(function (h) {
+      if (h === stored) { UI.unlocked = true; PIN.val = ''; render(); afterUnlock(); }
+      else { PIN.val = ''; PIN.err = 'PIN incorrecto'; pinRender(); }
+    });
+  } else if (PIN.mode === 'set1') { PIN.first = v; PIN.val = ''; PIN.mode = 'set2'; pinRender(); }
+  else if (PIN.mode === 'set2') {
+    if (v !== PIN.first) { PIN.val = ''; PIN.mode = 'set1'; PIN.err = 'No coinciden. Prueba otra vez.'; return pinRender(); }
+    hashPin(v).then(function (h) { M().config.pinHash = h; UI.unlocked = true; save(); closeModal(); render(); toast('PIN guardado'); });
+  }
+}
+function pinRender() {
+  if (PIN.mode === 'unlock') { if (UI.tab === 'mente') $('#view').innerHTML = pinPad('Mente está protegida'); }
+  else openModal(pinPad(PIN.mode === 'set1' ? 'Nuevo PIN (4 dígitos)' : 'Repite el PIN') + '<button class="btn-w btn-ghost" data-act="closeModal">Cancelar</button>');
+}
+function afterUnlock() {
+  var p = UI.pending; UI.pending = null;
+  if (p === 'esc') openEscalas();
+  else if (p) openCheckin(dkey(), p);
+}
+var hiddenAt = 0;
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 60000 && M().config.pinHash) { UI.unlocked = false; closeFull(); if (UI.tab === 'mente') render(); }
+});
+
+/* ---------- Check-in (pantalla completa) ---------- */
+var CK = { date: null, block: 'dia', more: false };
+function openCheckin(date, block) {
+  if (isLocked()) { UI.pending = block || 'auto'; UI.tab = 'mente'; render(); return; }
+  CK.date = date || dkey();
+  CK.block = block && block !== 'auto' ? block : (new Date().getHours() < CM.bloqueMananaHasta ? 'manana' : 'dia');
+  CK.more = false;
+  renderCheckin(); $('#full').hidden = false; $('#full').scrollTop = 0;
+}
+function closeFull() { $('#full').hidden = true; $('#full').innerHTML = ''; }
+function ckEnsure(k) {
+  var c = M().checkins[k];
+  if (!c) { c = M().checkins[k] = { etiquetas: [], retrospectivo: k < dkey(), ts: Date.now() }; }
+  if (!c.etiquetas) c.etiquetas = [];
+  return c;
+}
+function ckSaveTimes(c, k) {
+  if (c.acostarse && c.levantarse) return;
+  var p = prevTimes(k);
+  if (p) { if (!c.acostarse) c.acostarse = p.acostarse; if (!c.levantarse) c.levantarse = p.levantarse; }
+  var h = hoursBetween(c.acostarse, c.levantarse); if (h != null) c.horasSueno = h;
+}
+function renderCheckin() {
+  var k = CK.date, c = M().checkins[k] || {}, vars = mvars(CK.block), today = dkey();
+  var opts = '';
+  for (var i = 0; i <= CM.diasRetro; i++) {
+    var dk = dkey(addDays(new Date(), -i));
+    opts += '<option value="' + dk + '"' + (dk === k ? ' selected' : '') + '>' + (i === 0 ? 'Hoy' : i === 1 ? 'Ayer' : 'Hace ' + i + ' días') + ' · ' + fdate(dk) + '</option>';
+  }
+  var done = blockDone(c, CK.block), r = racha();
+  var st = done ? '<span class="ckok">✓ ' + CM.frases[parseKey(k).getDate() % CM.frases.length] + '</span>' : (r > 1 ? '<span class="small muted">racha ' + r + '</span>' : '');
+  var h = '<div class="ckbar"><button class="iconbtn" data-act="ckClose" aria-label="Cerrar">✕</button><select data-chg="ckDate">' + opts + '</select>' + st + '</div>';
+  h += '<div class="seg" style="margin-bottom:4px"><button class="' + (CK.block === 'manana' ? 'on' : '') + '" data-act="ckBlock" data-k="manana">Mañana · sueño' + (blockDone(c, 'manana') ? ' ✓' : '') + '</button><button class="' + (CK.block === 'dia' ? 'on' : '') + '" data-act="ckBlock" data-k="dia">Día' + (blockDone(c, 'dia') ? ' ✓' : '') + '</button></div>';
+  if (k < today) h += '<div class="small" style="color:var(--warn);margin:0 0 4px">Registro retrospectivo</div>';
+  if (CK.block === 'manana') {
+    var p = prevTimes(k), a = c.acostarse || (p ? p.acostarse : ''), l = c.levantarse || (p ? p.levantarse : '');
+    var pre = !c.acostarse && p, hs = c.horasSueno != null ? c.horasSueno : hoursBetween(a, l);
+    h += '<div class="cktime"><div><label class="lbl">Me acosté</label><input type="time" data-ckt="acostarse" value="' + a + '"' + (pre ? ' class="pre"' : '') + '></div>' +
+      '<div><label class="lbl">Me levanté</label><input type="time" data-ckt="levantarse" value="' + l + '"' + (pre ? ' class="pre"' : '') + '></div>' +
+      '<div class="hrs"><b>' + (hs != null ? fmt(hs, 1) + ' h' : '–') + '</b><div class="small muted">' + (pre ? 'como ayer' : 'dormidas') + '</div></div></div>';
+  }
+  vars.forEach(function (v) {
+    h += '<div class="ckrow"><div class="cklab"><b>' + esc(v.n) + '</b><small>' + esc(v.lo) + ' → ' + esc(v.hi) + '</small></div><div class="ckbtns">';
+    for (var n = 1; n <= 5; n++) {
+      var on = c[v.k] === n, col = mcolor(v, n);
+      h += '<button data-act="ckSet" data-k="' + v.k + '" data-v="' + n + '" style="' + (on ? 'background:' + col + ';border-color:' + col + ';color:#111' : 'border-color:' + col + '66') + '">' + n + '</button>';
+    }
+    h += '</div></div>';
+  });
+  if (!vars.length) h += '<p class="small muted">No hay variables activas en este bloque (Mente › Ajustes).</p>';
+  var tags = c.etiquetas || [];
+  h += '<details' + (CK.more ? ' open' : '') + ' class="ckmore"><summary data-act="ckMore">+ más detalles</summary><div class="in"><div class="chips">' +
+    CM.tags.map(function (t) { return '<button class="chip' + (tags.indexOf(t.k) >= 0 ? ' on' : '') + '" data-act="ckTag" data-k="' + t.k + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' +
+    '<label class="lbl" style="margin-top:10px">Nota</label><input data-ckf="nota" maxlength="200" value="' + esc(c.nota || '') + '">' +
+    '<label class="lbl" style="margin-top:8px">Algo bueno de hoy (opcional)</label><input data-ckf="algoBueno" maxlength="200" value="' + esc(c.algoBueno || '') + '"></div></details>';
+  $('#full').innerHTML = h;
+}
+function ckSet(key, val) {
+  var c = ckEnsure(CK.date);
+  c[key] = c[key] === val ? null : val;
+  if (CK.block === 'manana') ckSaveTimes(c, CK.date);
+  c.ts = Date.now(); save(); renderCheckin();
+}
+
+/* ---------- Escalas semanales ---------- */
+function lastScaleKey(kind) { var ks = Object.keys(M().escalas).filter(function (k) { return !kind || M().escalas[k][kind]; }).sort(); return ks[ks.length - 1] || null; }
+function escalasDue() {
+  var cfg = M().config, today = dkey(), now = new Date();
+  if (!cfg.recordatorioDomingo) return false;
+  if (cfg.snoozeUntil && cfg.snoozeUntil > today) return false;
+  var lastSun = weekday(now) === 6 ? startOfDay(now) : addDays(mondayOf(now), -1);
+  var last = lastScaleKey();
+  if (last && last >= dkey(addDays(lastSun, -1))) return false;
+  if (weekday(now) !== 6 && !hasData() && !Object.keys(M().checkins).length) return false;
+  return !last || daysBetween(parseKey(last), now) >= 6;
+}
+var SC = { phq: [], who: [] };
+function openEscalas() {
+  if (isLocked()) { UI.pending = 'esc'; UI.tab = 'mente'; render(); return; }
+  var e = M().escalas[dkey()] || {};
+  SC.phq = e.phq4 ? e.phq4.items.slice() : [null, null, null, null];
+  SC.who = e.who5 ? e.who5.items.slice() : [null, null, null, null, null];
+  renderEscalas(); $('#full').hidden = false; $('#full').scrollTop = 0;
+}
+function renderEscalas() {
+  var E = CM.escalas, h = '<div class="ckbar"><button class="iconbtn" data-act="ckClose" aria-label="Cerrar">✕</button><b>Escalas semanales</b><span></span></div>';
+  h += '<p class="small muted">' + esc(E.nota) + ' Responde pensando en las últimas 2 semanas.</p>';
+  h += '<div class="card"><h2>' + E.phq4.n + '</h2><p class="small">' + esc(E.phq4.intro) + '</p>' + E.phq4.items.map(function (it, i) {
+    return '<div class="scitem"><div>' + (i + 1) + '. ' + esc(it.t) + '</div><div class="scopts c2">' + E.phq4.opciones.map(function (o, v) {
+      return '<button class="' + (SC.phq[i] === v ? 'on' : '') + '" data-act="scSet" data-k="phq" data-i="' + i + '" data-v="' + v + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
+  }).join('') + '</div>';
+  h += '<div class="card"><h2>' + E.who5.n + '</h2><p class="small">' + esc(E.who5.intro) + '</p>' + E.who5.items.map(function (it, i) {
+    return '<div class="scitem"><div>' + (i + 1) + '. ' + esc(it) + '</div><div class="scopts c2">' + E.who5.opciones.map(function (o, j) {
+      var v = 5 - j; return '<button class="' + (SC.who[i] === v ? 'on' : '') + '" data-act="scSet" data-k="who" data-i="' + i + '" data-v="' + v + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
+  }).join('') + '</div>';
+  var ok = SC.phq.every(function (x) { return x != null; }) || SC.who.every(function (x) { return x != null; });
+  h += '<button class="btn-p btn-w" data-act="scSave"' + (ok ? '' : ' disabled') + '>Guardar</button><p class="small muted" style="text-align:center">Puedes guardar solo una de las dos escalas.</p>';
+  $('#full').innerHTML = h;
+}
+function scoreEscalas() {
+  var E = CM.escalas, out = {};
+  if (SC.phq.every(function (x) { return x != null; })) {
+    var p2 = 0, g2 = 0;
+    E.phq4.items.forEach(function (it, i) { if (it.sub === 'phq2') p2 += SC.phq[i]; else g2 += SC.phq[i]; });
+    out.phq4 = { items: SC.phq.slice(), phq2: p2, gad2: g2, total: p2 + g2 };
+  }
+  if (SC.who.every(function (x) { return x != null; })) {
+    var b = sum(SC.who); out.who5 = { items: SC.who.slice(), bruta: b, porcentaje: b * 4 };
+  }
+  return out;
+}
+function scaleResultHtml(e) {
+  var A = CM.alertas, h = '';
+  if (e.phq4) h += '<div class="kv"><span>PHQ-2 (ánimo)</span><b>' + e.phq4.phq2 + '/6' + (e.phq4.phq2 >= A.cribado ? ' · cribado positivo' : '') + '</b></div>' +
+    '<div class="kv"><span>GAD-2 (ansiedad)</span><b>' + e.phq4.gad2 + '/6' + (e.phq4.gad2 >= A.cribado ? ' · cribado positivo' : '') + '</b></div>' +
+    '<div class="kv"><span>PHQ-4 total</span><b>' + e.phq4.total + '/12</b></div>';
+  if (e.who5) h += '<div class="kv"><span>WHO-5</span><b>' + e.who5.porcentaje + '/100' + (e.who5.porcentaje <= 28 ? ' · posible depresión' : e.who5.porcentaje <= 50 ? ' · bienestar bajo' : '') + '</b></div>';
+  return h + '<p class="small muted">' + esc(CM.escalas.nota) + '</p>';
+}
+function saveEscalas() {
+  var out = scoreEscalas(); if (!out.phq4 && !out.who5) return;
+  var k = dkey(), prev = M().escalas[k] || {};
+  M().escalas[k] = { phq4: out.phq4 || prev.phq4 || null, who5: out.who5 || prev.who5 || null, ts: Date.now() };
+  M().config.snoozeUntil = null; save(); closeFull(); render();
+  openModal('<h2>Escalas guardadas</h2>' + scaleResultHtml(M().escalas[k]) + '<button class="btn-p btn-w" data-act="closeModal">Hecho</button>');
+}
+
+/* ---------- Alertas ---------- */
+function menteAlert() {
+  var cfg = M().config, A = CM.alertas, ck = M().checkins;
+  if (cfg.alertaHasta && cfg.alertaHasta > dkey()) return null;
+  function run(fn, n) {
+    for (var s = 0; s <= 1; s++) {
+      var ok = true;
+      for (var i = 0; i < n; i++) { var c = ck[dkey(addDays(new Date(), -(s + i)))]; if (!c || !fn(c)) { ok = false; break; } }
+      if (ok) return true;
+    }
+    return false;
+  }
+  var r = [];
+  if (run(function (c) { return c.animo != null && c.animo <= A.animoMax; }, A.animoDias)) r.push('el ánimo bajo varios días seguidos');
+  if (run(function (c) { return c.estres != null && c.estres >= A.estresMin; }, A.estresDias) || run(function (c) { return c.agobio != null && c.agobio >= A.estresMin; }, A.estresDias)) r.push('estrés o agobio alto durante una semana');
+  var ks = Object.keys(M().escalas).filter(function (k) { return M().escalas[k].phq4; }).sort().slice(-2);
+  if (ks.length === 2 && daysBetween(parseKey(ks[0]), parseKey(ks[1])) <= 14 && daysBetween(parseKey(ks[1]), new Date()) <= 14 &&
+      ks.every(function (k) { var p = M().escalas[k].phq4; return p.phq2 >= A.cribado || p.gad2 >= A.cribado; })) r.push('dos cribados semanales seguidos por encima del punto de corte');
+  return r.length ? r : null;
+}
+function alertCard() {
+  var r = menteAlert(); if (!r) return '';
+  var why = isLocked() ? 'Tus registros de los últimos días' : 'Llevas ' + r.join(' y ');
+  return '<div class="banner b"><b>Un momento para ti.</b> ' + esc(why) + '. Puede ayudar revisar el sueño, la carga de trabajo y el descanso, y hablarlo con alguien de confianza o con un profesional.' +
+    '<div style="margin-top:8px"><button class="btn-s" data-act="mHelp">Si lo estás pasando mal</button> <button class="btn-s btn-ghost" data-act="mAlertClose">Cerrar 7 días</button></div></div>';
+}
+function helpModal() {
+  openModal('<h2>Si lo estás pasando mal</h2><p>No tienes que gestionarlo solo. Hablarlo ayuda.</p>' +
+    '<a class="btn btn-w btn-p" href="tel:024" style="margin-bottom:8px">Llamar al 024</a><p class="small muted">Línea de atención a la conducta suicida. 24 h, gratuita y confidencial.</p>' +
+    '<a class="btn btn-w" href="tel:112" style="margin-bottom:8px">Llamar al 112</a><p class="small muted">Emergencias.</p>' +
+    '<button class="btn-w btn-ghost" data-act="closeModal">Cerrar</button>');
+}
+
+/* ---------- Datos por día para gráficas y relaciones ---------- */
+function mval(k, key) { var c = M().checkins[k]; return c && c[key] != null ? c[key] : null; }
+function sessionsByDate() { var m = {}; S.sessions.forEach(function (s) { m[s.date] = (m[s.date] || 0) + 1; }); return m; }
+var PREDS = [
+  { k: 'horasSueno', n: 'Horas de sueño', thr: 7.5, yes: 'duermes más de 7,5 h', no: 'duermes 7,5 h o menos' },
+  { k: 'calidadSueno', n: 'Calidad del sueño', thr: 4, yes: 'duermes bien (calidad 4-5)', no: 'duermes peor (calidad 1-3)' },
+  { k: 'entrenoHoy', n: 'Entrené ese día', bin: true, yes: 'entrenas', no: 'no entrenas' },
+  { k: 'entrenoAyer', n: 'Entrené el día anterior', bin: true, yes: 'entrenaste el día antes', no: 'no entrenaste el día antes' },
+  { k: 'sesionesSemana', n: 'Sesiones esa semana', thr: 3, yes: 'esa semana llevas 3 o más sesiones', no: 'esa semana llevas menos de 3' },
+  { k: 'pasos', n: 'Pasos', thr: 6000, yes: 'caminas 6.000 pasos o más', no: 'caminas menos de 6.000' },
+  { k: 'proteina', n: 'Tomas de proteína', thr: 4, yes: 'haces las 4 tomas de proteína', no: 'haces menos de 4 tomas' },
+  { k: 'peso', n: 'Peso corporal' },
+  { k: 'alcohol', n: 'Alcohol', bin: true, yes: 'bebes alcohol', no: 'no bebes' },
+  { k: 'cafeina', n: 'Cafeína después de las 17 h', bin: true, yes: 'tomas cafeína tarde', no: 'no la tomas' },
+  { k: 'pantallas', n: 'Pantallas hasta tarde', bin: true, yes: 'usas pantallas hasta tarde', no: 'no' },
+  { k: 'montana', n: 'Montaña / naturaleza', bin: true, yes: 'vas a la montaña o a la naturaleza', no: 'no vas' }
+];
+function predValue(p, k, ctx) {
+  var c = M().checkins[k], d = S.daily[k];
+  switch (p.k) {
+    case 'horasSueno': case 'calidadSueno': return c && c[p.k] != null ? c[p.k] : null;
+    case 'entrenoHoy': return ctx.ses[k] ? 1 : 0;
+    case 'entrenoAyer': return ctx.ses[dkey(addDays(parseKey(k), -1))] ? 1 : 0;
+    case 'sesionesSemana': var wk = weekKey(parseKey(k)); return ctx.wk[wk] || 0;
+    case 'pasos': return d && d.pasos != null ? d.pasos : null;
+    case 'proteina':
+      if (!d || !d.meals) return null;
+      var prot = CONFIG.nutrition.meals.filter(function (m) { return m.prot; }), any = Object.keys(d.meals).some(function (m) { return d.meals[m]; });
+      return any ? prot.filter(function (m) { return d.meals[m.k]; }).length : null;
+    case 'peso': var w = S.weights.filter(function (x) { return x.date === k; })[0]; return w ? w.kg : null;
+    case 'montana': if (ctx.mont[k]) return 1; // y sigue a etiquetas
+    default: return c ? ((c.etiquetas || []).indexOf(p.k) >= 0 ? 1 : 0) : null;
+  }
+}
+function pearson(x, y) {
+  var n = x.length, mx = mean(x), my = mean(y), sxy = 0, sxx = 0, syy = 0;
+  for (var i = 0; i < n; i++) { var a = x[i] - mx, b = y[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+}
+function relations(outKey) {
+  var ctx = { ses: sessionsByDate(), wk: {}, mont: {} };
+  S.sessions.forEach(function (s) { var w = weekKey(parseKey(s.date)); ctx.wk[w] = (ctx.wk[w] || 0) + 1; });
+  S.cardio.forEach(function (c) { if (/monta/i.test(c.kind)) ctx.mont[c.date] = 1; });
+  var days = Object.keys(M().checkins).filter(function (k) { return mval(k, outKey) != null; });
+  var ov = vdef(outKey), res = [], few = [];
+  PREDS.forEach(function (p) {
+    if (p.k === outKey) return;
+    var xs = [], ys = [];
+    days.forEach(function (k) { var x = predValue(p, k, ctx); if (x != null) { xs.push(x); ys.push(mval(k, outKey)); } });
+    if (xs.length < CM.minN) { few.push(p.n); return; }
+    var r = pearson(xs, ys); if (r == null) { few.push(p.n); return; }
+    var o = { p: p, r: r, n: xs.length, txt: '' };
+    var lab = ov.n.toLowerCase();
+    if (p.bin || p.thr != null) {
+      var yes = [], no = [];
+      xs.forEach(function (x, i) { if (p.bin ? x === 1 : x >= p.thr) yes.push(ys[i]); else no.push(ys[i]); });
+      if (p.k === 'horasSueno') { yes = []; no = []; xs.forEach(function (x, i) { (x > p.thr ? yes : no).push(ys[i]); }); }
+      if (yes.length >= 3 && no.length >= 3) o.txt = 'Los días que ' + p.yes + ', tu ' + lab + ' medio es ' + fmt(mean(yes), 1) + ' frente a ' + fmt(mean(no), 1) + ' (' + yes.length + ' frente a ' + no.length + ' días).';
+    }
+    if (!o.txt) o.txt = Math.abs(r) < 0.1 ? 'Sin relación clara con tu ' + lab + '.' : 'Cuando sube «' + p.n.toLowerCase() + '», tu ' + lab + ' tiende a ' + (r > 0 ? 'subir' : 'bajar') + '.';
+    res.push(o);
+  });
+  res.sort(function (a, b) { return Math.abs(b.r) - Math.abs(a.r); });
+  return { res: res, few: few };
+}
+function strength(r) { var a = Math.abs(r); return a < 0.1 ? 'sin relación' : a < 0.3 ? 'débil' : a < 0.5 ? 'moderada' : 'fuerte'; }
+
+/* ---------- Pestaña MENTE ---------- */
+function rangeAvg(key, from, to) {
+  var v = [];
+  for (var d = from; d <= to; d = addDays(d, 1)) { var x = mval(dkey(d), key); if (x != null) v.push(x); }
+  return v.length ? mean(v) : null;
+}
+function vMente() {
+  head('Mente', 'Check-in y escalas');
+  if (isLocked()) { PIN.mode = 'unlock'; PIN.val = ''; return pinPad('Mente está protegida'); }
+  var now = new Date(), today = dkey(), c = M().checkins[today], h = alertCard(), r = racha();
+  // Check-in de hoy
+  var blk = now.getHours() < CM.bloqueMananaHasta ? 'manana' : 'dia';
+  h += '<div class="card hl"><div class="row"><h2>Check-in de hoy</h2>' + (r > 1 ? '<span class="small muted">racha ' + r + '</span>' : '') + '</div>' +
+    (c && hasCk(today) ? '<p class="small">' + summaryLine(c) + '</p>' : '<p class="small muted">Menos de 30 segundos. Un toque por variable.</p>') +
+    '<div class="grid2"><button class="btn-p" data-act="openCk" data-k="manana">Mañana · sueño' + (blockDone(c, 'manana') ? ' ✓' : '') + '</button><button class="btn-p" data-act="openCk" data-k="dia">Día' + (blockDone(c, 'dia') ? ' ✓' : '') + '</button></div>' +
+    '<button class="btn-w btn-ghost" style="margin-top:8px" data-act="openCk" data-k="' + blk + '" data-d="past">Rellenar un día anterior</button></div>';
+  if (escalasDue()) h += '<div class="banner b"><b>Escalas semanales</b> (PHQ-4 y WHO-5, 2 min).<div style="margin-top:8px"><button class="btn-s" data-act="openEsc">Hacerlas</button> <button class="btn-s btn-ghost" data-act="escSnooze">Mañana</button> <button class="btn-s btn-ghost" data-act="escOff">Desactivar</button></div></div>';
+
+  // Resumen 7 días
+  var t0 = addDays(startOfDay(now), -6), p1 = addDays(t0, -7), p0 = addDays(t0, -1);
+  var rows = [{ k: 'horasSueno', n: 'Horas de sueño' }].concat(mvars()).map(function (v) {
+    var a = rangeAvg(v.k, t0, now), b = rangeAvg(v.k, p1, p0);
+    if (a == null) return '';
+    var d = b != null ? a - b : null, good = d == null || Math.abs(d) < 0.05 ? null : ((d > 0) !== !!v.inv);
+    return '<tr><td>' + esc(v.n) + '</td><td style="text-align:right"><b>' + fmt(a, 1) + '</b></td><td style="text-align:right;white-space:nowrap;color:' + (good == null ? 'var(--muted)' : good ? 'var(--green)' : 'var(--warn)') + '">' +
+      (d == null ? '–' : (Math.abs(d) < 0.05 ? '= ' : d > 0 ? '↑ +' : '↓ ') + fmt(d, 1)) + '</td></tr>';
+  }).join('');
+  h += '<div class="card"><h2>Últimos 7 días</h2>' + (rows ? '<table><tr><th></th><th style="text-align:right">media</th><th style="text-align:right">vs semana anterior</th></tr>' + rows + '</table>' : '<p class="small muted">Aún no hay registros.</p>') + '</div>';
+
+  // Gráfica
+  var act = mvars().map(function (v) { return v.k; });
+  UI.mVars = UI.mVars.filter(function (k) { return act.indexOf(k) >= 0; });
+  var from = addDays(startOfDay(now), -(UI.mRange - 1)), series = [];
+  UI.mVars.forEach(function (k, i) {
+    var raw = [], ma = [];
+    for (var d = from; d <= now; d = addDays(d, 1)) {
+      var x = mval(dkey(d), k); if (x != null) raw.push([d.getTime(), x]);
+      var w = []; for (var j = 0; j < 7; j++) { var y = mval(dkey(addDays(d, -j)), k); if (y != null) w.push(y); }
+      if (w.length >= 3) ma.push([d.getTime(), mean(w)]);
+    }
+    series.push({ label: '', color: SER_COL[i], dotsOnly: true, op: 0.45, pts: raw });
+    series.push({ label: vdef(k).n + ' (media 7 d)', color: SER_COL[i], pts: ma });
+  });
+  h += '<div class="card"><h2>Evolución</h2><div class="chips" style="margin-bottom:6px">' + [7, 30, 90].map(function (n) { return '<button class="chip' + (UI.mRange === n ? ' on' : '') + '" data-act="mRange" data-k="' + n + '">' + n + ' días</button>'; }).join('') + '</div>' +
+    (series.some(function (s) { return s.pts.length; }) ? lineChart(series, { yMin: 0.8, yMax: 5.2, ticks: [1, 2, 3, 4, 5], xMin: from.getTime(), xMax: startOfDay(now).getTime() }) : '<p class="small muted">Sin datos en este rango.</p>') +
+    '<p class="small muted" style="margin:8px 0 4px">Variables (máx. 3):</p><div class="chips">' + mvars().map(function (v) {
+      var i = UI.mVars.indexOf(v.k); return '<button class="chip' + (i >= 0 ? ' on' : '') + '" style="' + (i >= 0 ? 'background:' + SER_COL[i] + ';border-color:' + SER_COL[i] + ';color:#111' : '') + '" data-act="mVar" data-k="' + v.k + '">' + esc(v.n) + '</button>';
+    }).join('') + '</div></div>';
+
+  // Calendario de ánimo
+  var start = addDays(mondayOf(now), -7 * 12), cells = '';
+  ['L', 'M', 'X', 'J', 'V', 'S', 'D'].forEach(function (d) { cells += '<span class="small muted" style="text-align:center">' + d + '</span>'; });
+  for (var d2 = start; d2 <= addDays(mondayOf(now), 6); d2 = addDays(d2, 1)) {
+    var dk = dkey(d2), fut = d2 > now, a2 = mval(dk, 'animo'), has = hasCk(dk);
+    cells += fut ? '<span></span>' : '<button data-act="mDay" data-k="' + dk + '" style="background:' + (a2 != null ? mcolor(vdef('animo'), a2) : has ? '#3a4050' : '#1d2129') + (dk === today ? ';outline:2px solid #fff' : '') + '">' + (d2.getDate() === 1 || dk === dkey(start) ? '<b>' + MONTHS[d2.getMonth()] + '</b>' : d2.getDate()) + '</button>';
+  }
+  h += '<div class="card"><h2>Calendario de ánimo</h2><div class="heat">' + cells + '</div><div class="legend" style="margin-top:8px">' + MCOL.map(function (c2, i) { return '<i style="background:' + c2 + ';width:12px;height:12px;border-radius:3px"></i>' + (i + 1); }).join('') + '</div><p class="small muted" style="margin-bottom:0">Toca un día para ver todo lo que registraste.</p></div>';
+
+  // Escalas
+  var eks = Object.keys(M().escalas).sort();
+  var phqS = eks.filter(function (k) { return M().escalas[k].phq4; }), whoS = eks.filter(function (k) { return M().escalas[k].who5; });
+  h += '<div class="card"><div class="row"><h2>Escalas semanales</h2><button class="btn-s" data-act="openEsc">Hacer ahora</button></div>';
+  if (phqS.length) h += '<h3>PHQ-2 y GAD-2</h3>' + lineChart([
+    { label: 'PHQ-2 (ánimo)', color: '#5b93ff', dots: true, pts: phqS.map(function (k) { return [parseKey(k).getTime(), M().escalas[k].phq4.phq2]; }) },
+    { label: 'GAD-2 (ansiedad)', color: '#f5b342', dots: true, pts: phqS.map(function (k) { return [parseKey(k).getTime(), M().escalas[k].phq4.gad2]; }) }
+  ], { yMin: 0, yMax: 6, ticks: [0, 2, 4, 6], bands: [{ from: 3, to: 6, color: 'rgba(255,107,107,.10)' }], hlines: [{ y: 3, color: '#ff6b6b', label: 'corte 3' }] });
+  if (whoS.length) h += '<h3>WHO-5 (0-100)</h3>' + lineChart([
+    { label: 'WHO-5', color: '#34c77b', dots: true, pts: whoS.map(function (k) { return [parseKey(k).getTime(), M().escalas[k].who5.porcentaje]; }) }
+  ], { yMin: 0, yMax: 100, ticks: [0, 28, 50, 100], bands: [{ from: 0, to: 28, color: 'rgba(255,107,107,.12)' }, { from: 28, to: 50, color: 'rgba(245,179,66,.10)' }], hlines: [{ y: 50, color: '#f5b342', label: '50' }, { y: 28, color: '#ff6b6b', label: '28' }] });
+  if (eks.length) h += '<h3>Última</h3><p class="small muted" style="margin:0">' + fdate(eks[eks.length - 1]) + '</p>' + scaleResultHtml(M().escalas[eks[eks.length - 1]]);
+  else h += '<p class="small muted">Aún no has hecho ninguna. ' + esc(CM.escalas.nota) + '</p>';
+  h += '</div>';
+
+  // Relaciones
+  if (act.indexOf(UI.mOut) < 0) UI.mOut = act.indexOf('animo') >= 0 ? 'animo' : act[0];
+  h += '<div class="card"><h2>Relaciones</h2><p class="small muted">Elige qué quieres explicar:</p><div class="chips" style="margin-bottom:8px">' + mvars().map(function (v) {
+    return '<button class="chip' + (UI.mOut === v.k ? ' on' : '') + '" data-act="mOut" data-k="' + v.k + '">' + esc(v.n) + '</button>'; }).join('') + '</div>';
+  if (UI.mOut) {
+    var rel = relations(UI.mOut);
+    h += rel.res.length ? rel.res.map(function (o) {
+      return '<div class="meal"><div class="row"><b style="display:inline;color:var(--text);font-size:15px">' + esc(o.p.n) + '</b><span class="badge' + (Math.abs(o.r) >= 0.3 ? ' b' : '') + '">r = ' + fmt(o.r, 2) + ' · n = ' + o.n + '</span></div><div class="small">' + esc(o.txt) + '</div><div class="small muted">' + (Math.abs(o.r) < 0.1 ? 'Sin relación clara' : 'Relación ' + strength(o.r) + (o.r > 0 ? ' positiva' : ' negativa')) + '</div></div>';
+    }).join('') : '<p class="small muted">Aún no hay suficientes datos: necesito al menos ' + CM.minN + ' días con las dos variables.</p>';
+    if (rel.few.length && rel.res.length) h += '<p class="small muted">Con menos de ' + CM.minN + ' días: ' + esc(rel.few.join(', ')) + '.</p>';
+  }
+  h += '<div class="banner w" style="margin:10px 0 0">Correlación no implica causalidad; son patrones personales con pocos datos.</div></div>';
+
+  // Ajustes
+  var cfg = M().config;
+  h += '<details><summary>Ajustes de Mente</summary><div class="in">' +
+    '<h3>PIN</h3><p class="small muted">PIN de 4 dígitos para abrir Mente. Es solo una barrera visual: los datos siguen guardados en el iPhone y no van cifrados.</p>' +
+    (cfg.pinHash ? '<div class="grid2"><button data-act="pinSet">Cambiar PIN</button><button class="btn-red" data-act="pinOff">Quitar PIN</button></div>' : '<button class="btn-w" data-act="pinSet">Poner PIN</button>') +
+    '<h3>Recordatorio de escalas</h3>' + checkRow(cfg.recordatorioDomingo, 'escToggle', 'x', 'Recordarme los domingos') +
+    '<h3>Variables del check-in</h3>' + CM.variables.map(function (v) { return checkRow(cfg.variablesActivas.indexOf(v.k) >= 0, 'mVarAct', v.k, esc(v.n) + ' <span class="small muted">· ' + (v.b === 'manana' ? 'mañana' : 'día') + '</span>'); }).join('') +
+    '<h3>Datos</h3><button class="btn-w" data-act="csv">Exportar solo Mente a CSV</button>' +
+    '<button class="btn-w btn-ghost btn-red" style="margin-top:8px" data-act="mWipe">Borrar todos los datos de Mente</button></div></details>';
+  h += '<p style="text-align:center;margin:18px 0 6px"><a href="#" data-act="mHelp" class="small">Si lo estás pasando mal</a></p>';
+  return h;
+}
+function dayModal(k) {
+  var c = M().checkins[k] || {}, h = '<h2>' + DAYS[weekday(parseKey(k))] + ' ' + fdate(k) + '</h2>';
+  if (c.retrospectivo) h += '<p class="small" style="color:var(--warn)">Registro retrospectivo</p>';
+  if (c.horasSueno != null) h += '<div class="kv"><span>Sueño</span><b>' + (c.acostarse ? c.acostarse + ' – ' + c.levantarse + ' · ' : '') + fmt(c.horasSueno, 1) + ' h</b></div>';
+  CM.variables.forEach(function (v) { if (c[v.k] != null) h += '<div class="kv"><span>' + esc(v.n) + '</span><b><span class="mdot" style="background:' + mcolor(v, c[v.k]) + '"></span>' + c[v.k] + '</b></div>'; });
+  if (!hasCk(k)) h += '<p class="small muted">Sin check-in ese día.</p>';
+  if (c.etiquetas && c.etiquetas.length) h += '<p class="small">' + c.etiquetas.map(function (t) { var d = CM.tags.filter(function (x) { return x.k === t; })[0]; return '<span class="badge" style="margin:2px">' + esc(d ? d.n : t) + '</span>'; }).join(' ') + '</p>';
+  if (c.nota) h += '<p class="small"><b>Nota:</b> ' + esc(c.nota) + '</p>';
+  if (c.algoBueno) h += '<p class="small"><b>Algo bueno:</b> ' + esc(c.algoBueno) + '</p>';
+  var ss = S.sessions.filter(function (s) { return s.date === k; }), d = S.daily[k] || {}, w = S.weights.filter(function (x) { return x.date === k; })[0], cd = S.cardio.filter(function (x) { return x.date === k; });
+  h += '<h3>Resto del día</h3>';
+  h += '<div class="kv"><span>Entreno</span><b>' + (ss.length ? ss.map(function (s) { return esc(CONFIG.sessions[s.type] ? CONFIG.sessions[s.type].n : s.type) + ' (' + sum(s.items.map(function (it) { return it.sets.length; })) + ' series)'; }).join(', ') : '–') + '</b></div>';
+  if (cd.length) h += '<div class="kv"><span>Cardio</span><b>' + cd.map(function (x) { return esc(x.kind) + ' ' + x.min + ' min'; }).join(', ') + '</b></div>';
+  var prot = CONFIG.nutrition.meals.filter(function (m) { return m.prot; }).filter(function (m) { return d.meals && d.meals[m.k]; }).length;
+  h += '<div class="kv"><span>Pasos</span><b>' + (d.pasos != null ? d.pasos : '–') + '</b></div><div class="kv"><span>Tomas de proteína</span><b>' + prot + '/4</b></div>';
+  if (w) h += '<div class="kv"><span>Peso</span><b>' + fmt(w.kg, 1) + ' kg</b></div>';
+  if (M().escalas[k]) h += '<h3>Escalas</h3>' + scaleResultHtml(M().escalas[k]);
+  if (daysBetween(parseKey(k), new Date()) <= CM.diasRetro) h += '<button class="btn-p btn-w" style="margin-top:10px" data-act="mEditDay" data-k="' + k + '">Editar check-in</button>';
+  openModal(h + '<button class="btn-w btn-ghost" style="margin-top:8px" data-act="closeModal">Cerrar</button>');
+}
+
+/* ---------- CSV ---------- */
+function menteCsv() {
+  var vars = CM.variables.map(function (v) { return v.k; });
+  var cols = ['fecha', 'retrospectivo', 'acostarse', 'levantarse', 'horasSueno'].concat(vars, ['etiquetas', 'nota', 'algoBueno', 'phq2', 'gad2', 'phq4_total', 'who5_bruta', 'who5_pct']);
+  var dates = {}; Object.keys(M().checkins).forEach(function (k) { dates[k] = 1; }); Object.keys(M().escalas).forEach(function (k) { dates[k] = 1; });
+  function cell(v) {
+    if (v == null) return '';
+    if (typeof v === 'number') return String(v).replace('.', ',');
+    if (typeof v === 'boolean') return v ? '1' : '0';
+    var s = String(v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  var lines = [cols.join(';')];
+  Object.keys(dates).sort().forEach(function (k) {
+    var c = M().checkins[k] || {}, e = M().escalas[k] || {}, p = e.phq4 || {}, w = e.who5 || {};
+    var row = [k, c.retrospectivo, c.acostarse, c.levantarse, c.horasSueno].concat(vars.map(function (v) { return c[v]; }),
+      [(c.etiquetas || []).join('|'), c.nota, c.algoBueno, p.phq2, p.gad2, p.total, w.bruta, w.porcentaje]);
+    lines.push(row.map(cell).join(';'));
+  });
+  return '﻿' + lines.join('\r\n');
+}
 
 /* =====================================================================
    Eventos
@@ -1220,7 +1870,7 @@ document.addEventListener('click', function (e) {
     case 'tab': setTab(t.getAttribute('data-tab')); break;
     case 'start':
       if (S.active) { setTab('entreno'); break; }
-      startSession(t.getAttribute('data-type')); break;
+      startSession(t.getAttribute('data-type'), t.getAttribute('data-light') === '1'); break;
     case 'dcheck': var dd = day(); dd[k] = !dd[k]; save(); render(); break;
     case 'meal': var dm = day(); dm.meals[k] = !dm.meals[k]; save(); render(); break;
     case 'warm': S.active.warm[k] = !S.active.warm[k]; save(); render(); break;
@@ -1251,7 +1901,49 @@ document.addEventListener('click', function (e) {
     case 'restAdd': timer.end += +t.getAttribute('data-d') * 1000; timer.total = Math.max(timer.total, Math.ceil((timer.end - Date.now()) / 1000)); timer.fired = false; tick(); break;
     case 'restStop': stopRest(); break;
     case 'closeModal': closeModal(); break;
-    case 'export': doExport(); break;
+    case 'export': exportModal(); break;
+    case 'expMente': UI.expMente = !UI.expMente; exportModal(); break;
+    case 'doExport': doExport(UI.expMente); break;
+    case 'csv': exportCsv(); break;
+    case 'openCk':
+      if (t.getAttribute('data-d') === 'past') openCheckin(dkey(addDays(new Date(), -1)), k); else openCheckin(dkey(), k);
+      break;
+    case 'ckClose': closeFull(); render(); break;
+    case 'ckBlock': CK.block = k; renderCheckin(); break;
+    case 'ckSet': ckSet(k, +t.getAttribute('data-v')); break;
+    case 'ckMore': e.preventDefault(); CK.more = !CK.more; renderCheckin(); break;
+    case 'ckTag':
+      var ct = ckEnsure(CK.date), ti = ct.etiquetas.indexOf(k);
+      if (ti >= 0) ct.etiquetas.splice(ti, 1); else ct.etiquetas.push(k);
+      ct.ts = Date.now(); save(); renderCheckin(); break;
+    case 'openEsc': openEscalas(); break;
+    case 'scSet': SC[k][i] = +t.getAttribute('data-v'); renderEscalas(); break;
+    case 'scSave': saveEscalas(); break;
+    case 'escSnooze': M().config.snoozeUntil = dkey(addDays(new Date(), 1)); save(); render(); break;
+    case 'escOff': M().config.recordatorioDomingo = false; save(); render(); toast('Recordatorio desactivado'); break;
+    case 'escToggle': M().config.recordatorioDomingo = !M().config.recordatorioDomingo; save(); render(); break;
+    case 'mHelp': helpModal(); break;
+    case 'mAlertClose': M().config.alertaHasta = dkey(addDays(new Date(), CM.alertas.pausaDias)); save(); render(); break;
+    case 'mRange': UI.mRange = +k; render(); break;
+    case 'mVar':
+      var vi = UI.mVars.indexOf(k);
+      if (vi >= 0) UI.mVars.splice(vi, 1); else { UI.mVars.push(k); if (UI.mVars.length > 3) UI.mVars.shift(); }
+      render(); break;
+    case 'mOut': UI.mOut = k; render(); break;
+    case 'mDay': dayModal(k); break;
+    case 'mEditDay': closeModal(); openCheckin(k, 'dia'); break;
+    case 'mVarAct':
+      var va = M().config.variablesActivas, vx = va.indexOf(k);
+      if (vx >= 0) va.splice(vx, 1); else { va.push(k); va.sort(function (a, b) { return CM.variables.indexOf(vdef(a)) - CM.variables.indexOf(vdef(b)); }); }
+      save(); render(); break;
+    case 'pinSet': PIN.mode = 'set1'; PIN.val = ''; PIN.err = ''; pinRender(); break;
+    case 'pinOff': if (confirm('¿Quitar el PIN de Mente?')) { M().config.pinHash = null; save(); render(); } break;
+    case 'pinKey': pinKey(k); break;
+    case 'mWipe':
+      if (confirm('¿Borrar TODOS los check-ins y escalas de Mente? No se puede deshacer.') && confirm('¿Seguro? Exporta una copia antes si la quieres.')) {
+        M().checkins = {}; M().escalas = {}; save(); render(); toast('Datos de Mente borrados');
+      }
+      break;
     case 'import': $('#fileIn').click(); break;
     case 'wipe':
       if (confirm('¿Borrar TODOS los datos? No se puede deshacer. Exporta una copia antes.') && confirm('¿Seguro?')) { localStorage.removeItem(KEY); S = defaultState(); save(); stopRest(); render(); toast('Datos borrados'); }
@@ -1290,6 +1982,13 @@ function onField(e) {
       if (changed) { save(); rerenderEx(i); return; }
     }
     save();
+  } else if (t.hasAttribute('data-ckt') && e.type === 'change') {
+    var cc = ckEnsure(CK.date); cc[t.getAttribute('data-ckt')] = t.value || null;
+    ckSaveTimes(cc, CK.date);
+    var hb = hoursBetween(cc.acostarse, cc.levantarse); cc.horasSueno = hb;
+    cc.ts = Date.now(); save(); renderCheckin();
+  } else if (t.hasAttribute('data-ckf') && e.type === 'change') {
+    var cf = ckEnsure(CK.date); cf[t.getAttribute('data-ckf')] = t.value.trim() || null; cf.ts = Date.now(); save();
   } else if (t.hasAttribute('data-daily') && e.type === 'change') {
     var dd = day(), key = t.getAttribute('data-daily'), val = num(t.value);
     dd[key] = val;
@@ -1306,6 +2005,7 @@ document.addEventListener('change', function (e) {
     if (k === 'progEx') UI.progEx = t.value;
     if (k === 'muscleWeek') UI.muscleWeek = +t.value;
     if (k === 'queueIdx') { S.queueIdx = +t.value; save(); }
+    if (k === 'ckDate') { CK.date = t.value; renderCheckin(); return; }
     render(); return;
   }
   onField(e);
@@ -1322,7 +2022,8 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 }
-window.__app = { S: function () { return S; }, CONFIG: CONFIG, suggest: suggest, reload: function () { S = load(); render(); } };
+window.__app = { S: function () { return S; }, CONFIG: CONFIG, suggest: suggest, reload: function () { S = load(); render(); },
+  buildExport: buildExport, applyImport: applyImport, menteCsv: menteCsv, relations: relations, menteAlert: menteAlert, escalasDue: escalasDue, migrate: migrate };
 })();
 </script>
 </body>
